@@ -31,18 +31,111 @@ from sklearn.model_selection import train_test_split
 
 x_train, x_test, y_train, y_test = train_test_split(x, y, random_state=0, test_size=0.1)
 
-# 3. Finally, initialize a LogisticRegression object with a `liblinear` solver, and fit it to the training data.
-from sklearn.linear_model import LogisticRegression
+# 4
 
-classifier = LogisticRegression(random_state=0, solver="liblinear")
-classifier.fit(x_train, y_train)
-
-# 4. Lastly, calculate precision/recall/f-score on the test data using the appropriate functions from `scikit-learn`.
-y_pred = classifier.predict(x_test)
-
+import torch
+from torch import nn
 from sklearn.metrics import precision_score, recall_score, f1_score
 
-print("precision: "+ str(precision_score(y_test, y_pred)))
-print("recall: "+ str(recall_score(y_test, y_pred)))
-print("f1: "+ str(f1_score(y_test, y_pred)))
+torch.manual_seed(0)
 
+print("Input shape:", x_train.shape)
+
+input_size = x_train.shape[1]
+
+x_train = torch.tensor(x_train.to_numpy(), dtype=torch.float32)
+x_test = torch.tensor(x_test.to_numpy(), dtype=torch.float32)
+
+y_train = torch.tensor(y_train.to_numpy(), dtype=torch.long)
+y_test = torch.tensor(y_test.to_numpy(), dtype=torch.long)
+
+# 4.1
+
+# Network 1
+
+model1 = nn.Sequential(
+    nn.Linear(input_size, 10),
+    nn.Softmax(dim=1),
+    nn.Linear(10, 2),
+    nn.Softmax(dim=1)
+)
+
+def train_and_test(model, epochs, learning_rate):
+
+    loss_function = nn.NLLLoss()
+
+    optimizer = torch.optim.Adam(
+        model.parameters(), lr=learning_rate
+    )
+
+    # Training
+    model.train()
+
+    for epoch in range(epochs):
+
+        optimizer.zero_grad()
+
+        prediction = model(x_train)
+
+        loss = loss_function(
+            torch.log(prediction.clamp(min=1e-8)), y_train
+        )
+
+        loss.backward()
+        optimizer.step()
+
+    # Testing
+    model.eval()
+
+    with torch.no_grad():
+        prediction = model(x_test)
+        y_pred = torch.argmax(prediction, dim=1)
+
+    print("Precision:", precision_score(y_test, y_pred, zero_division=0))
+    print("Recall:", recall_score(y_test, y_pred, zero_division=0))
+    print("F1:", f1_score(y_test, y_pred, zero_division=0))
+
+print("\nNetwork 1:")
+train_and_test(model1, 200, 0.01)
+
+# 4.2
+
+# Network 2
+
+model2 = nn.Sequential(
+    nn.Linear(input_size, 20),
+    nn.Sigmoid(),
+    nn.Linear(20, 10),
+    nn.ReLU(),
+    nn.Linear(10, 2),
+    nn.Softmax(dim=1)
+)
+
+print("\nNetwork 2:")
+train_and_test(model2, 200, 0.01)
+
+# 4.3
+
+mean = x_train.mean(dim=0)
+std = x_train.std(dim=0)
+
+x_train = (x_train - mean) / (std + 0.000001)
+x_test = (x_test - mean) / (std + 0.000001)
+
+# Network 3
+model3 = nn.Sequential(
+    nn.Linear(input_size, 20),
+    nn.ReLU(),
+    nn.Linear(20, 10),
+    nn.ReLU(),
+    nn.Linear(10, 2),
+    nn.Softmax(dim=1)
+)
+
+print("\nNetwork 3:")
+train_and_test(model3, 300, 0.005)
+
+# Ergebnisse:
+# Network 1: F1 = 38.89%
+# Network 2: F1 = 69.09%
+# Network 3: F1 = 71.19%
