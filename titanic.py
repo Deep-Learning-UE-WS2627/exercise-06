@@ -1,4 +1,8 @@
 import pandas as pd
+import numpy as np
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Input
+from sklearn.metrics import precision_score, recall_score, f1_score
 
 # read the data from a CSV file (included in the repository)
 df = pd.read_csv("data/train.csv")
@@ -32,17 +36,39 @@ from sklearn.model_selection import train_test_split
 x_train, x_test, y_train, y_test = train_test_split(x, y, random_state=0, test_size=0.1)
 
 # 3. Finally, initialize a LogisticRegression object with a `liblinear` solver, and fit it to the training data.
-from sklearn.linear_model import LogisticRegression
+model1 = Sequential([
+    Input(shape=(9,)),                    
+    Dense(10, activation="softmax"),      
+    Dense(2, activation="softmax")        
+])
+model1.compile(
+    optimizer="adam",
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)
+model1.fit(x_train, y_train, epochs=50, batch_size=32, verbose=1)
 
-classifier = LogisticRegression(random_state=0, solver="liblinear")
-classifier.fit(x_train, y_train)
 
-# 4. Lastly, calculate precision/recall/f-score on the test data using the appropriate functions from `scikit-learn`.
-y_pred = classifier.predict(x_test)
+model2 = Sequential([
+    Input(shape=(9,)),
+    Dense(20, activation="sigmoid"),      # 1. Hidden Layer: 20 Neuronen, Sigmoid
+    Dense(10, activation="relu"),         # 2. Hidden Layer: 10 Neuronen, ReLU
+    Dense(2, activation="softmax")        # Output Layer: 2 Klassen, Softmax
+])
 
-from sklearn.metrics import precision_score, recall_score, f1_score
+model2.compile(
+    optimizer="adam",
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)
 
-print("precision: "+ str(precision_score(y_test, y_pred)))
-print("recall: "+ str(recall_score(y_test, y_pred)))
-print("f1: "+ str(f1_score(y_test, y_pred)))
+model2.fit(x_train, y_train, epochs=50, batch_size=32, verbose=1)
 
+y_pred = np.argmax(model2.predict(x_test), axis=1)
+
+y_pred_probs = model1.predict(x_test)
+y_pred = np.argmax(y_pred_probs,axis=1)
+print("F1-Score Modell 2:", f1_score(y_test, y_pred, zero_division=0))
+print("Pre:", precision_score(y_test, y_pred))
+print("call:", recall_score(y_test, y_pred))
+print("F1:", f1_score(y_test, y_pred))
