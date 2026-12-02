@@ -46,3 +46,81 @@ print("precision: "+ str(precision_score(y_test, y_pred)))
 print("recall: "+ str(recall_score(y_test, y_pred)))
 print("f1: "+ str(f1_score(y_test, y_pred)))
 
+import torch
+import torch.nn as nn
+
+torch.manual_seed(0)
+print("x_train shape:", x_train.shape)
+input_size = x_train.shape[1]
+output_size = 2
+
+# Convert pandas DataFrames/Series to PyTorch tensors
+x_train_t = torch.tensor(x_train.values, dtype=torch.float32)
+y_train_t = torch.tensor(y_train.values, dtype=torch.long)
+x_test_t = torch.tensor(x_test.values, dtype=torch.float32)
+#1
+model1 = nn.Sequential(
+    nn.Linear(input_size, 10),
+    nn.Softmax(dim=1),
+    nn.Linear(10, output_size),
+    nn.Softmax(dim=1)
+)
+loss_fn = nn.CrossEntropyLoss()
+optimizer1 = torch.optim.Adam(model1.parameters(), lr=0.01)
+for epoch in range(200):
+    y_pred_train = model1(x_train_t)
+    loss = loss_fn(y_pred_train, y_train_t)
+    optimizer1.zero_grad()
+    loss.backward()
+    optimizer1.step()
+with torch.no_grad():
+    y_pred1 = torch.argmax(model1(x_test_t), dim=1).numpy()
+print("--- Model 1 (1 hidden layer) ---")
+print("precision: " + str(precision_score(y_test, y_pred1, zero_division=0)))
+print("recall: " + str(recall_score(y_test, y_pred1, zero_division=0)))
+print("f1: " + str(f1_score(y_test, y_pred1, zero_division=0)))
+#2
+model2 = nn.Sequential(
+    nn.Linear(input_size, 20),
+    nn.Sigmoid(),
+    nn.Linear(20, 10),
+    nn.ReLU(),
+    nn.Linear(10, output_size),
+    nn.Softmax(dim=1)
+)
+optimizer2 = torch.optim.Adam(model2.parameters(), lr=0.01)
+for epoch in range(200):
+    y_pred_train = model2(x_train_t)
+    loss = loss_fn(y_pred_train, y_train_t)
+    optimizer2.zero_grad()
+    loss.backward()
+    optimizer2.step()
+with torch.no_grad():
+    y_pred2 = torch.argmax(model2(x_test_t), dim=1).numpy()
+print("--- Model 2 (2 hidden layers) ---")
+print("precision: " + str(precision_score(y_test, y_pred2, zero_division=0)))
+print("recall: " + str(recall_score(y_test, y_pred2, zero_division=0)))
+print("f1: " + str(f1_score(y_test, y_pred2, zero_division=0)))
+#3
+model3 = nn.Sequential(
+    nn.Linear(input_size, 32),
+    nn.ReLU(),
+    nn.Linear(32, 16),
+    nn.ReLU(),
+    nn.Linear(16, output_size)
+)
+optimizer3 = torch.optim.Adam(model3.parameters(), lr=0.01)
+for epoch in range(500):
+    y_pred_train = model3(x_train_t)
+    loss = loss_fn(y_pred_train, y_train_t)
+    optimizer3.zero_grad()
+    loss.backward()
+    optimizer3.step()
+with torch.no_grad():
+    y_pred3 = torch.argmax(model3(x_test_t), dim=1).numpy()
+print("--- Model 3 (Experiment) ---")
+print("precision: " + str(precision_score(y_test, y_pred3, zero_division=0)))
+print("recall: " + str(recall_score(y_test, y_pred3, zero_division=0)))
+print("f1: " + str(f1_score(y_test, y_pred3, zero_division=0)))
+
+#Das überleben der Passagiere wird bei Sigmoid und Softmax "überschattet" von den anderen Werten, sodass das Überleben nicht mehr wichtig ist
