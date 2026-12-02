@@ -20,6 +20,8 @@ df = make_numeric(df)
 # 3. Remove all rows that contain missing values
 df = df.dropna()
 
+df.to_csv("titanic1.csv", index=False)
+
 # ## Step 4
 # 1. As a next step, we need to split the input features from the training labels. This can be done easily with `pandas`.
 y = df["Survived"]
