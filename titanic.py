@@ -70,7 +70,7 @@ model2 = nn.Sequential(nn.Linear(9,20),nn.Sigmoid(),
 
 # Loss Function: Used by all models. 2 variants.
 #loss_fn_0 = nn.CrossEntropyLoss()
-loss_fn = nn.NLLLoss()
+loss_fn_1 = nn.NLLLoss()
 
 # Optimizer for both networks separately
 optimizer1 = torch.optim.SGD(model1.parameters(), lr=0.001)
@@ -87,8 +87,8 @@ def train_network(model, loss_fn, optimizer, epochs):
 
 
 # Hier fehlt noch der Aufruf der Trainingsfunktionen.
-train_network(model1, loss_fn, optimizer1, epochs=50)
-train_network(model2, loss_fn, optimizer2, epochs=50)
+train_network(model1, loss_fn_1, optimizer1, epochs=50)
+train_network(model2, loss_fn_1, optimizer2, epochs=50)
 '''
 print("precision: "+ str(precision_score(y_test, tensor2)))
 print("recall: "+ str(recall_score(y_test, tensor2)))
