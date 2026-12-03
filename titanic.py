@@ -31,17 +31,8 @@ x = df.drop("Survived", axis=1)
 
 # 2. Secondly, we need to split training and test data. This can be done with the function [`sklearn.model_selection.train_test_split()`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html#sklearn.model_selection.train_test_split) from the `scikit-learn` library.
 # Den Teil von scikit-learn brauche ich noch. Das LogisticRegression Modul nicht.
-
 from sklearn.model_selection import train_test_split
 x_train, x_test, y_train, y_test = train_test_split(x, y, random_state=0, test_size=0.1)
-
-# 3. Finally, initialize a LogisticRegression object with a `liblinear` solver, and fit it to the training data.
-#from sklearn.linear_model import LogisticRegression
-#classifier = LogisticRegression(random_state=0, solver="liblinear")
-#classifier.fit(x_train, y_train)
-# 4. Lastly, calculate precision/recall/f-score on the test data using the appropriate functions from `scikit-learn`.
-#y_pred = classifier.predict(x_test)
-#from sklearn.metrics import precision_score, recall_score, f1_score
 
 
 # in x ist der df schon verfügbar, 9 Dimensionen, am Beispiel der Folie orientieren, rot90 nicht nötig
