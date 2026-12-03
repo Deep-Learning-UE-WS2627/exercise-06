@@ -55,25 +55,6 @@ model_1 = torch.nn.Sequential(
   nn.Linear(10, 1),
   nn.Softmax(dim=1)
 )
-loss_fn = nn.BCELoss()
-optimizer = torch.optim.SGD(model_1.parameters(), lr=0.01)
-
-for epoch in range(20):
-    for xb, yb in loader:
-        optimizer.zero_grad()
-        loss = loss_fn(model_1(xb), yb)
-        loss.backward()
-        optimizer.step()
-
-evalu(model_1)
-
-#model 2
-model_1 = torch.nn.Sequential(
-  nn.Linear(9,10),
-  nn.Softmax(),
-  nn.Linear(10, 1),
-  nn.Softmax(dim=1)
-)
 
 # model 2
 model_2 = torch.nn.Sequential(
@@ -87,7 +68,7 @@ model_2 = torch.nn.Sequential(
 loss_fn = nn.BCELoss()
 optimizer = torch.optim.SGD(model_2.parameters(), lr=0.01)
 
-
+model_2.train()
 for epoch in range(20):
     for xb, yb in loader:
         optimizer.zero_grad()
